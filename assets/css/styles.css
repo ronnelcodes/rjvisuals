@@ -170,3 +170,70 @@ input:focus, select:focus, textarea:focus { outline: 3px solid rgba(184,139,85,.
 }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Gallery shopping cart */
+
+.photo-purchase-controls {
+    background: #F7F3EE;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.photo-purchase-controls select {
+    width: 100%;
+    padding: 10px;
+}
+
+.photo-purchase-controls button {
+    background: #563A54;
+    color: white;
+    width: 100%;
+    border-radius: 6px;
+}
+
+.shopping-cart {
+    background: #F7F3EE;
+    padding: 40px 20px;
+}
+
+.cart-item {
+    background: white;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.cart-item input {
+    width: 80px;
+    padding: 8px;
+    margin-right: 12px;
+}
+
+#cart-total {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+#cart-checkout:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+dialog {
+    width: min(90%, 480px);
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+dialog form {
+    display: grid;
+    gap: 14px;
+}
