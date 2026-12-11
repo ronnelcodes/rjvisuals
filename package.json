@@ -3,7 +3,18 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "netlify dev" },
-  "dependencies": { "@supabase/supabase-js": "^2.49.0", "sharp": "^0.33.5" },
-  "devDependencies": { "netlify-cli": "^23.0.0" }
+  "scripts": {
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "sharp": "^0.35.6",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.29.0"
+  },
+  "overrides": {
+    "rollup": "^4.59.0"
+  }
 }
