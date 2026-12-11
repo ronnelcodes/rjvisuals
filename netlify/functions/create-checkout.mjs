@@ -14,10 +14,17 @@ export const handler = async (event) => {
 
     try {
         const key = process.env.STRIPE_SECRET_KEY;
-        const siteUrl = process.env.DEPLOY_PRIME_URL;
+        console.log('Checkout configuration:', {
+    stripeKeyPresent: Boolean(key),
+    stripeTestKeyValid: Boolean(key?.startsWith('sk_test_')),
+    sandboxDatabaseMatches:
+        process.env.SUPABASE_URL ===
+        'https://xmkqjxoibwajarmizhxk.supabase.co'
+});
+        const siteUrl = 'https://deploy-preview-6--rjvisuals.netlify.app';
 
         if (!key?.startsWith('sk_test_') ||
-            process.env.CONTEXT !== 'deploy-preview' ||
+            process.env.SUPABASE_URL !== 'https://xmkqjxoibwajarmizhxk.supabase.co' ||
             !siteUrl) {
             return json(503, {
                 error: 'Sandbox checkout unavailable'
