@@ -35,6 +35,7 @@ window.loadStudioOrders = async function(accessToken) {
         const orders = data.orders || [];
 
         container.replaceChildren();
+        window.renderMonthlySales(orders);
 
         if (!orders.length) {
             container.textContent = 'No orders found.';
@@ -140,3 +141,70 @@ document.addEventListener('DOMContentLoaded', () => {
 
     void refresh();
 });
+window.renderMonthlySales = function(orders) {
+    const container = document.getElementById('studio-orders');
+    if (!container) return;
+
+    document.getElementById('monthly-sales-summary')?.remove();
+
+    const summary = document.createElement('section');
+    summary.id = 'monthly-sales-summary';
+
+    const monthKey = date =>
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric',
+            month: '2-digit'
+        }).format(date);
+
+    const currentMonth = monthKey(new Date());
+
+    const monthlyOrders = orders.filter(order =>
+        monthKey(new Date(order.created_at)) === currentMonth
+    );
+
+    const paidOrders = monthlyOrders.filter(order =>
+        ['paid', 'processing', 'fulfilled'].includes(order.status)
+    );
+
+    const money = cents =>
+        new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD'
+        }).format(cents / 100);
+
+    const sales = paidOrders.reduce(
+        (total, order) => total + order.total_cents, 0
+    );
+
+    const awaiting = paidOrders.filter(order =>
+        ['paid', 'processing'].includes(order.status)
+    ).length;
+
+    const fulfilled = paidOrders.filter(order =>
+        order.status === 'fulfilled'
+    ).length;
+
+    const metrics = [
+        ['Gross sales', money(sales)],
+        ['Paid orders', paidOrders.length],
+        ['Awaiting fulfillment', awaiting],
+        ['Fulfilled orders', fulfilled]
+    ];
+
+    metrics.forEach(([label, value]) => {
+        const card = document.createElement('div');
+        card.className = 'sales-metric-card';
+
+        const heading = document.createElement('p');
+        heading.textContent = label;
+
+        const amount = document.createElement('h2');
+        amount.textContent = value;
+
+        card.append(heading, amount);
+        summary.append(card);
+    });
+
+    container.prepend(summary);
+};

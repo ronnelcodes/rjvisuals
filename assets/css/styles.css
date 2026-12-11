@@ -272,3 +272,30 @@ dialog form {
 .studio-order-card li {
     padding: 6px 0;
 }
+
+#monthly-sales-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sales-metric-card {
+    background: #ffffff;
+    border: 1px solid #d8cdd4;
+    border-top: 4px solid #C7A66A;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.sales-metric-card p {
+    font-size: 13px;
+    color: #563A54;
+    margin-bottom: 10px;
+}
+
+.sales-metric-card h2 {
+    font-size: 28px;
+    margin: 0;
+    color: #171519;
+}
