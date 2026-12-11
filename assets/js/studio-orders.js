@@ -157,7 +157,9 @@ window.renderMonthlySales = function(orders) {
             month: '2-digit'
         }).format(date);
 
-    const currentMonth = monthKey(new Date());
+    const selectedMonth = document.getElementById('sales-month')?.value;
+
+const currentMonth = selectedMonth || monthKey(new Date());
 
     const monthlyOrders = orders.filter(order =>
         monthKey(new Date(order.created_at)) === currentMonth
@@ -207,4 +209,51 @@ window.renderMonthlySales = function(orders) {
     });
 
     container.prepend(summary);
+    const existingFilter = document.getElementById('sales-month-filter');
+
+if (!existingFilter) {
+    const filter = document.createElement('div');
+    filter.id = 'sales-month-filter';
+
+    const label = document.createElement('label');
+    label.textContent = 'Reporting month';
+
+    const selector = document.createElement('select');
+selector.id = 'sales-month';
+
+const now = new Date();
+const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric',
+    month: 'numeric'
+}).formatToParts(now);
+
+const year = Number(parts.find(p => p.type === 'year').value);
+const month = Number(parts.find(p => p.type === 'month').value);
+
+for (let i = 0; i < 24; i++) {
+    const date = new Date(Date.UTC(year, month - 1 - i, 15));
+    const option = document.createElement('option');
+
+    option.value = monthKey(date);
+
+    option.textContent = new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'America/Los_Angeles'
+    }).format(date);
+
+    selector.append(option);
+}
+
+selector.value = currentMonth;
+
+    selector.addEventListener('change', () => {
+        window.renderMonthlySales(orders);
+    });
+
+    label.append(selector);
+    filter.append(label);
+    container.before(filter);
+}
 };
