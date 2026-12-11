@@ -45,6 +45,7 @@ window.loadStudioOrders = async function(accessToken) {
         orders.forEach(order => {
             const card = document.createElement('article');
             card.className = 'studio-order-card';
+            card.dataset.createdAt = order.created_at;
 
             const title = document.createElement('h3');
             title.textContent = order.customer_name ||
@@ -85,6 +86,7 @@ window.loadStudioOrders = async function(accessToken) {
             card.append(items);
             container.append(card);
         });
+        window.filterStudioOrders();
 
     } catch (error) {
         container.textContent = error.message;
@@ -250,10 +252,50 @@ selector.value = currentMonth;
 
     selector.addEventListener('change', () => {
         window.renderMonthlySales(orders);
+        window.filterStudioOrders();
     });
 
     label.append(selector);
     filter.append(label);
     container.before(filter);
 }
+};
+window.filterStudioOrders = function() {
+    const selectedMonth =
+        document.getElementById('sales-month')?.value;
+
+    if (!selectedMonth) return;
+
+    const cards = document.querySelectorAll(
+        '.studio-order-card'
+    );
+
+    let visibleOrders = 0;
+
+    cards.forEach(card => {
+        const date = new Date(card.dataset.createdAt);
+
+        const orderMonth = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric',
+            month: '2-digit'
+        }).format(date);
+
+        const matches = orderMonth === selectedMonth;
+
+        card.hidden = !matches;
+
+        if (matches) visibleOrders++;
+    });
+
+    document.getElementById('no-monthly-orders')?.remove();
+
+    if (visibleOrders === 0) {
+        const message = document.createElement('p');
+        message.id = 'no-monthly-orders';
+        message.textContent =
+            'No orders found for the selected month.';
+
+        document.getElementById('studio-orders')?.append(message);
+    }
 };
