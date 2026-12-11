@@ -190,7 +190,7 @@ export const handler = async (event) => {
                 order_id: order.id
             },
             success_url:
-                siteUrl + '/?checkout=success',
+                siteUrl + '/order-confirmation.html?session_id={CHECKOUT_SESSION_ID}',
             cancel_url:
                 siteUrl + '/?checkout=cancelled'
         }, {
