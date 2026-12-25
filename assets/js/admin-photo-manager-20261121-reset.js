@@ -112,7 +112,14 @@ loginForm.addEventListener('submit', async event => {
       body: JSON.stringify({ email: value('admin-email'), password: value('admin-password') })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error_description || 'Sign-in failed');
+    if (!response.ok) {
+      const reason = String(data.error_code || data.code || '');
+      if (reason === 'invalid_credentials') throw new Error('Email or password is incorrect.');
+      if (reason === 'email_not_confirmed') throw new Error('Confirm your email before signing in.');
+      if (response.status === 429) throw new Error('Too many sign-in attempts. Try again later.');
+      if (response.status === 401 || /invalid api key|no api key/i.test(String(data.message || data.msg || ''))) throw new Error('Authentication configuration was rejected. Contact the studio administrator.');
+      throw new Error(data.error_description || data.msg || data.message || `Sign-in failed (HTTP ${response.status}).`);
+    }
     saveSession(data);
     await showAdmin();
   } catch (error) {
@@ -510,3 +517,4 @@ function value(id) { return document.querySelector(`#${id}`).value.trim(); }
 function escapeHtml(value = '') { return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]); }
 const isRecoveryFlow = openRecoveryFromEmailLink();
 if (!isRecoveryFlow && accessToken) showAdmin();
+
