@@ -8,7 +8,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 for (const entry of await readdir(root, { withFileTypes: true })) {
   if ((entry.isDirectory() && entry.name === 'assets') ||
-      (entry.isFile() && /\.(html|css|js)$/.test(entry.name))) {
+      (entry.isFile() && /\.(html|css|js)$/ || entry.name === '_headers'.test(entry.name))) {
     await cp(join(root, entry.name), join(output, entry.name), { recursive: true });
   }
 }
