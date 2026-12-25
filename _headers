@@ -7,3 +7,16 @@
   Cache-Control: no-store
 /admin.js
   Cache-Control: no-store
+/admin
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/gallery
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+/client-galleries
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/client-galleries.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
