@@ -54,8 +54,8 @@ printOrderForm?.addEventListener('submit', async event => {
   submit.disabled = true;
   try {
     const body = new URLSearchParams(new FormData(printOrderForm));
-    const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
-    if (!response.ok) throw new Error('Your request could not be sent. Please try again.');
+    const response = await fetch('/api/print-order', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+    if (!response.ok) throw new Error((await response.text()) || 'Your request could not be sent. Please try again.');
     printOrderForm.classList.add('hidden');
     const success = document.querySelector('#print-order-success');
     success.classList.remove('hidden');
@@ -64,6 +64,7 @@ printOrderForm?.addEventListener('submit', async event => {
     status.className = 'error';
     status.textContent = error.message;
     submit.disabled = false;
+    if (window.turnstile) window.turnstile.reset();
   }
 });
 
