@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { json, supabase, requireAdmin, hashPassword, storageSignedUrl , setEnv } from './_shared.mjs';
+import { json, supabase, requireAdmin, hashPassword, storageSignedUrl , setEnv, env } from './_shared.mjs';
 
 const validStatus = status => ['draft', 'published', 'archived'].includes(status);
 const validSlug = slug => /^[a-z0-9-]+$/.test(slug || '');
@@ -35,6 +35,23 @@ export const onRequest = async context => { setEnv(context.env); const event={ht
       return json(200, { ok: true });
     }
 
+    if (body.action === 'prepare-upload') {
+      const galleryId = String(body.galleryId || '');
+      const filename = String(body.filename || '');
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(galleryId) || !filename || filename.length > 200 || !/\.(?:jpe?g|png|webp)$/i.test(filename)) {
+        return json(400, { error: 'Choose a valid gallery and image filename.' });
+      }
+      const galleries = await supabase(`/rest/v1/galleries?id=eq.${encodeURIComponent(galleryId)}&select=id&limit=1`);
+      if (!galleries.length) return json(404, { error: 'Gallery no longer exists.' });
+      const safeName = filename.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+      const storagePath = `${galleryId}/${randomBytes(16).toString('hex')}-${safeName}`;
+      const grant = await supabase(`/storage/v1/object/upload/sign/private-galleries/${storagePath}`, { method: 'POST', headers: { 'x-upsert': 'false' } });
+      const uploadUrl = storageSignedUrl(grant.url || grant.signedURL);
+      const signed = new URL(uploadUrl);
+      if (signed.protocol !== 'https:' || signed.origin !== new URL(env().url).origin || !signed.searchParams.has('token') || signed.pathname !== `/storage/v1/object/upload/sign/private-galleries/${storagePath}`) throw new Error('Invalid upload authorization');
+      return json(200, { storagePath, uploadUrl });
+    }
+
     if (body.action === 'add-photo') {
       if (!body.galleryId || !body.storagePath || !body.filename) return json(400, { error: 'Photo information is incomplete.' });
       await supabase('/rest/v1/gallery_photos', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ gallery_id: body.galleryId, storage_path: body.storagePath, filename: body.filename }) });
@@ -65,3 +82,4 @@ export const onRequest = async context => { setEnv(context.env); const event={ht
     return json(error.message === 'Unauthorized' ? 401 : 500, { error: error.message === 'Unauthorized' ? 'Unauthorized' : 'The admin request failed.' });
   }
 };
+
