@@ -4,7 +4,31 @@ import { json, supabase, requireAdmin, hashPassword, storageSignedUrl , setEnv, 
 const validStatus = status => ['draft', 'published', 'archived'].includes(status);
 const validSlug = slug => /^[a-z0-9-]+$/.test(slug || '');
 
-export const onRequest = async context => { setEnv(context.env); const event={httpMethod:context.request.method,headers:context.request.headers,body:context.request.method==='GET'?null:await context.request.text()};
+async function uploadPhoto(request) {
+  await requireAdmin({headers:request.headers});
+  const params=new URL(request.url).searchParams;
+  const galleryId=params.get('galleryId')||'', filename=params.get('filename')||'';
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(galleryId)||!filename||filename.length>200||!/[.]webp$/i.test(filename)||request.headers.get('content-type')!=='image/webp')return json(400,{error:'Choose a valid gallery and prepared WebP image.'});
+  const max=32*1024*1024;
+  if(Number(request.headers.get('content-length')||0)>max)return json(413,{error:'The gallery copy exceeds 32 MB. Enable compression.'});
+  const galleries=await supabase('/rest/v1/galleries?id=eq.'+encodeURIComponent(galleryId)+'&select=id&limit=1');
+  if(!galleries.length)return json(404,{error:'Gallery no longer exists.'});
+  const blob=await request.arrayBuffer(), bytes=new Uint8Array(blob);
+  if(blob.byteLength>max)return json(413,{error:'The gallery copy exceeds 32 MB. Enable compression.'});
+  if(bytes.length<12||String.fromCharCode(...bytes.slice(0,4))!=='RIFF'||String.fromCharCode(...bytes.slice(8,12))!=='WEBP')return json(400,{error:'Invalid WebP image.'});
+  const storagePath=galleryId+'/'+randomBytes(16).toString('hex')+'-'+filename.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+  await supabase('/storage/v1/object/private-galleries/'+storagePath,{method:'POST',headers:{'content-type':'image/webp','x-upsert':'false'},body:blob});
+  try { await supabase('/rest/v1/gallery_photos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({gallery_id:galleryId,storage_path:storagePath,filename})}); } catch(error) {
+    try {await supabase('/storage/v1/object/private-galleries',{method:'DELETE',body:JSON.stringify({prefixes:[storagePath]})});}catch(cleanup){console.error('Photo rollback failed',cleanup.message);}
+    throw error;
+  }
+  return json(201,{ok:true});
+}
+export const onRequest = async context => { setEnv(context.env);
+  if(context.request.method==='POST'&&new URL(context.request.url).searchParams.get('action')==='upload-photo'){
+    try{return await uploadPhoto(context.request);}catch(error){console.error('Photo upload failed',error.message);return json(error.message==='Unauthorized'?401:500,{error:error.message==='Unauthorized'?'Unauthorized':'The server could not store the gallery copy. Please try again.'});}
+  }
+  const event={httpMethod:context.request.method,headers:context.request.headers,body:context.request.method==='GET'?null:await context.request.text()};
   try {
     await requireAdmin(event);
     if (event.httpMethod === 'GET') {
