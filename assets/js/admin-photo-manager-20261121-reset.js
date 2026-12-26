@@ -293,17 +293,15 @@ document.querySelector('#upload-form').addEventListener('submit', async event =>
       status.textContent = `${optimize ? 'Compressing, watermarking, and uploading' : 'Watermarking and uploading'} ${++done} of ${files.length}…`;
       const prepared = await prepareGalleryPhoto(file, optimize);
       bytesSaved += prepared.bytesSaved;
-      const { storagePath, uploadUrl } = await api({ action: 'prepare-upload', galleryId, filename: prepared.filename });
-      const upload = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: { 'content-type': prepared.blob.type },
-        body: prepared.blob
+      await ensureAccessToken();
+      const params = new URLSearchParams({action:'upload-photo',galleryId,filename:prepared.filename});
+      const upload = await fetch('/api/admin?'+params, {
+        method:'POST',
+        headers:{'content-type':prepared.blob.type,authorization:'Bearer '+accessToken},
+        body:prepared.blob
       });
-      if (!upload.ok) {
-        const detail = await upload.json().catch(() => ({}));
-        throw new Error(detail.message || `Upload failed for ${file.name}`);
-      }
-      await api({ action: 'add-photo', galleryId, storagePath, filename: prepared.filename });
+      const detail=await upload.json().catch(()=>({}));
+      if(!upload.ok)throw new Error(detail.error||'Upload failed for '+file.name);
     }
     status.className = 'success';
     const savings = bytesSaved > 0 ? ` Saved ${formatBytes(bytesSaved)} of storage.` : '';
