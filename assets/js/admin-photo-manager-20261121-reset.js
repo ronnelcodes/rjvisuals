@@ -287,19 +287,16 @@ document.querySelector('#upload-form').addEventListener('submit', async event =>
   const optimize = document.querySelector('#optimize-uploads').checked;
   status.className = '';
   try {
-    const config = await getConfig();
     let done = 0;
     let bytesSaved = 0;
     for (const file of files) {
       status.textContent = `${optimize ? 'Compressing, watermarking, and uploading' : 'Watermarking and uploading'} ${++done} of ${files.length}…`;
       const prepared = await prepareGalleryPhoto(file, optimize);
       bytesSaved += prepared.bytesSaved;
-      const safeName = prepared.filename.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
-      const storagePath = `${galleryId}/${crypto.randomUUID()}-${safeName}`;
-      await ensureAccessToken();
-      const upload = await fetch(`${config.supabaseUrl}/storage/v1/object/private-galleries/${storagePath}`, {
-        method: 'POST',
-        headers: { apikey: config.supabaseAnonKey, authorization: `Bearer ${accessToken}`, 'content-type': prepared.blob.type, 'x-upsert': 'false' },
+      const { storagePath, uploadUrl } = await api({ action: 'prepare-upload', galleryId, filename: prepared.filename });
+      const upload = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'content-type': prepared.blob.type },
         body: prepared.blob
       });
       if (!upload.ok) {
