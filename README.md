@@ -1,3 +1,15 @@
+# RJ Visuals
+
+Las Vegas Family & Personal Brand Photographer.
+
+## 2026 redesign
+- Public styles: `assets/css/rj.css`. Public script: `assets/js/rj.js`. Fonts are self-hosted in `assets/fonts`.
+- `client-galleries.html`, `gallery.html`, and `admin.html` also load `assets/css/styles.css` and keep their original scripts, forms, and field names.
+- Colors: ink #2A1230, orchid #E4B4D5, marigold #EEB63F, ivory #FBF6F1, plum #563A54.
+- A link such as `/booking.html?session=legacy` preselects a session.
+
+The notes below describe earlier versions and the gallery backend.
+
 # RJ Visuals · Editorial website + private client gallery manager
 
 HTML, CSS and vanilla JavaScript frontend inspired by the energetic typography and animated presentation of Summer Break Studios. Original RJ Visuals branding uses Studio Black `#171519`, Deep Plum `#563A54`, Portrait Mauve `#A77C91`, Champagne Gold `#C7A66A`, and Gallery Ivory `#F7F3EE`.
