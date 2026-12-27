@@ -107,3 +107,8 @@ h1,h2,h3,h4,.pack .cost,.prices th,.prices td:last-child,#estimateTotal,summary{
 .form-card,.portal-card{background:var(--linen);border-color:var(--slate)}.portal-shell{background:var(--slate)}input:focus,select:focus,textarea:focus{outline-color:var(--copper);border-color:var(--slate)}input[type=checkbox]{accent-color:var(--slate)}
 .foot{background:var(--charcoal);color:var(--cream);border-color:var(--charcoal)}
 .viewer,.viewer::backdrop{background:var(--charcoal)}
+
+/* What happens next, and a recap, on the thank-you screens */
+.sent-card ol.next{list-style:none;padding:0;margin:16px 0 0;counter-reset:n;display:block}.sent-card ol.next li{counter-increment:n;position:relative;padding:4px 0 0 54px;min-height:38px;margin:0}.sent-card ol.next li+li{margin-top:16px}.sent-card ol.next li::before{content:counter(n);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--slate);color:#fff;font-weight:700;font-size:1.05rem;line-height:36px;text-align:center}
+.sent-card dl.recap{margin:26px 0 0;border-bottom:1px solid #293B4640}.sent-card dl.recap div{display:grid;grid-template-columns:minmax(96px,150px) 1fr;gap:12px;padding:11px 0;border-top:1px solid #293B4640}.sent-card dl.recap dt{color:#252525}.sent-card dl.recap dd{margin:0;font-weight:700;overflow-wrap:anywhere}.sent-card [data-email],.sent-card strong{overflow-wrap:anywhere}
+.portal-card.sent-card{width:min(720px,100%)}.sent-card h2{font-size:clamp(1.4rem,2.2vw,1.8rem);margin-top:34px}.sent-links{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:32px!important}

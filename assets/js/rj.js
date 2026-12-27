@@ -18,3 +18,13 @@ if(viewer){
 // A pricing link such as /booking.html?session=legacy picks that session on the form.
 const session=document.getElementById('session'),wanted=new URLSearchParams(location.search).get('session');
 if(session&&wanted&&[...session.options].some(o=>o.value===wanted))session.value=wanted;
+
+// Booking: carry the request to the thank-you page, in this tab only, then forget it.
+const booking=document.querySelector('form[name="booking"]');
+booking?.addEventListener('submit',()=>{const v=n=>booking.elements[n].value.trim();try{sessionStorage.setItem('rj-sent',JSON.stringify({first:v('first-name').split(/\s+/)[0],email:v('email'),session:booking.elements.session.selectedOptions[0].text.replace(/, \$[\d,]+$/,''),date:v('date'),time:v('time'),place:v('location')}))}catch{}});
+const recap=document.getElementById('sent-recap');
+if(recap){let v=null;try{v=JSON.parse(sessionStorage.getItem('rj-sent'));sessionStorage.removeItem('rj-sent')}catch{}
+  if(v){document.querySelector('[data-first]').textContent=v.first?', '+v.first:'';document.querySelector('[data-email]').textContent=v.email;document.querySelector('[data-email-wrap]').hidden=!v.email;
+    const when=v.date?new Date(v.date+'T'+(v.time||'12:00')):null;
+    for(const[t,d]of[['Session',v.session],['Preferred date',when?when.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''],['Preferred time',when&&v.time?when.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''],['Location',v.place]]){if(!d)continue;const row=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=t;b.textContent=d;row.append(a,b);recap.append(row)}
+    recap.hidden=false}}

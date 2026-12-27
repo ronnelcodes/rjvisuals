@@ -113,3 +113,9 @@ All 16 user-supplied family photographs are included in `assets/families/`, with
 - All deployed copies are resized WebP with metadata excluded. Original full-resolution uploaded photographs are NOT packaged.
 - Confirm written permission/model releases for public display, including parental or guardian permission for minors.
 - Existing client gallery security code and session/print pricing were not changed; configure backend services separately before launch.
+
+## Thank-you message and automatic reply
+After someone sends the form they see a thank-you with what happens next. The site also emails them a short automatic reply
+from this brand's public address, using the same Cloudflare Email Sending settings as the notification email. Sending to customers
+needs the Workers Paid plan and this domain set up under Email Sending. Until then the form still works and the reply is skipped.
+The Cloudflare logs show "auto_reply sent" or the reason it failed. Set the variable AUTO_REPLY to off to stop it.

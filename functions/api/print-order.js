@@ -1,5 +1,7 @@
 const reply = (message, status = 200) => new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
-export async function onRequestPost({ request, env }) {
+import { autoReply, firstName, niceDate, niceTime } from './_reply.mjs';
+export async function onRequestPost(context) {
+  const { request, env } = context;
   try {
     const form = await request.formData();
     if (form.get('company')) return reply('Request received.');
@@ -19,6 +21,9 @@ export async function onRequestPost({ request, env }) {
       status = response.ok && result.success !== false ? 'sent' : 'failed';
     } catch { status = 'failed'; }
     await env.CONTACT_DB.prepare('UPDATE rjvisuals_print_orders SET email_status=? WHERE id=?').bind(status, inserted.meta.last_row_id).run();
+    const send = autoReply(env, {db:env.CONTACT_DB,table:'rjvisuals_print_orders',to:data.email,first:firstName(data.client_name),address:'hello@rjvisuals.online',who:'me',brand:'RJ Visuals',site:'https://www.rjvisuals.online/',subject:'I’ve got your print request',dark:'#293B46',accent:'#B66A50',ink:'#252525',pale:'#F8F4EE',sign:'Ronnel, RJ Visuals',
+      lines:['Thank you for choosing prints. I have your request.','I’ll go through your selections and write back with pricing. Nothing is ordered or charged until you approve the price and pay.'],rows:[['Delivery',data.delivery_preference]]});
+    if (context.waitUntil) context.waitUntil(send); else await send;
     return reply('Request received.');
   } catch (error) {
     console.error('Print request failed', error?.message);

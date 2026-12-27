@@ -1,4 +1,7 @@
-export async function onRequestPost({request,env}){
+import { autoReply, firstName, niceDate, niceTime } from './_reply.mjs';
+const SESSIONS={foundation:"Family, Foundation",generation:"Family, Generation",legacy:"Family, Legacy",vibe:"Personal Brand and Pride, Vibe",iconic:"Personal Brand and Pride, Iconic",luxe:"Personal Brand and Pride, Luxe"};
+export async function onRequestPost(context){
+  const {request,env}=context;
   const form=await request.formData();
   if(form.get("bot-field")) return Response.redirect(new URL("/thank-you.html",request.url),303);
   const get=n=>String(form.get(n)||"").trim();
@@ -16,5 +19,9 @@ export async function onRequestPost({request,env}){
     status=`${res.status} ${(await res.text()).slice(0,300)}`;
   }catch(e){status=String(e)}
   await env.CONTACT_DB.prepare("UPDATE rjvisuals_bookings SET email_status=? WHERE id=?").bind(status,inserted.meta.last_row_id).run();
+  const send=autoReply(env,{db:env.CONTACT_DB,table:"rjvisuals_bookings",to:data.email,first:firstName(data.first_name),address:"hello@rjvisuals.online",who:"me",brand:"RJ Visuals",site:"https://www.rjvisuals.online/",subject:"I’ve got your session request",dark:"#293B46",accent:"#B66A50",ink:"#252525",pale:"#F8F4EE",sign:"Ronnel, RJ Visuals",
+    lines:["Thank you for asking me to photograph you. I have your request.","Your date isn’t booked yet. I’ll check it and write back with availability. Once it’s approved, the 25% deposit and a signed agreement confirm your session.","If a detail changes, just reply to this email."],
+    rows:[["Session",SESSIONS[data.session]],["Preferred date",niceDate(data.date)],["Preferred time",niceTime(data.time)]]});
+  if(context.waitUntil)context.waitUntil(send);else await send;
   return Response.redirect(new URL("/thank-you.html",request.url),303);
 }

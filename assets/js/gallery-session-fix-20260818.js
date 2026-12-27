@@ -57,7 +57,9 @@ printOrderForm?.addEventListener('submit', async event => {
     const response = await fetch('/api/print-order', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
     if (!response.ok) throw new Error((await response.text()) || 'Your request could not be sent. Please try again.');
     printOrderForm.classList.add('hidden');
-    const success = document.querySelector('#print-order-success');
+    const success = document.querySelector('#print-order-success'), first = (body.get('client_name') || '').trim().split(/\s+/)[0];
+    success.querySelector('[data-print-first]').textContent = first ? ', ' + first : '';
+    success.querySelector('[data-print-email]').textContent = body.get('email') ? ' at ' + body.get('email').trim() : '';
     success.classList.remove('hidden');
     success.focus();
   } catch (error) {
