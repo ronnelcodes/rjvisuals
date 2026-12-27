@@ -70,7 +70,7 @@ No photos are included. Do not publish private client gallery files to public `a
 
 ## Booking / migration
 
-Public booking links point to `https://rjvisuals.online/booking` as on the current live site. Verify links and preserve the current booking form and its 25% non-refundable deposit process before switching your domain. If the existing booking form lives on the same domain, plan its migration or build an equivalent replacement first; deploying this static website over the existing hosting does **not** migrate the booking backend, payment provider or existing client galleries.
+Public booking links point to `https://rjvisuals.online/booking` as on the current live site. Verify links and preserve the current booking form and its 25% deposit process (forfeited when a client cancels less than 72 hours before the session) before switching your domain. If the existing booking form lives on the same domain, plan its migration or build an equivalent replacement first; deploying this static website over the existing hosting does **not** migrate the booking backend, payment provider or existing client galleries.
 
 ## Testing
 
