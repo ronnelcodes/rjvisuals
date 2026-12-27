@@ -5,7 +5,7 @@ Las Vegas Family & Personal Brand Photographer.
 ## 2026 redesign
 - Public styles: `assets/css/rj.css`. Public script: `assets/js/rj.js`. Fonts are self-hosted in `assets/fonts`.
 - `client-galleries.html`, `gallery.html`, and `admin.html` also load `assets/css/styles.css` and keep their original scripts, forms, and field names.
-- Colors: ink #2A1230, orchid #E4B4D5, marigold #EEB63F, ivory #FBF6F1, plum #563A54.
+- Colors: Signature Slate #293B46, Warm Copper #B66A50, Portrait Beige #D5B9A3, Soft Linen #E7D9CB, Gallery Cream #F8F4EE, Studio Charcoal #252525.
 - A link such as `/booking.html?session=legacy` preselects a session.
 
 The notes below describe earlier versions and the gallery backend.
