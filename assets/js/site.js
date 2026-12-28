@@ -6,7 +6,7 @@ const pages = [
 const favicon = document.querySelector('link[rel~="icon"]') || document.head.appendChild(document.createElement('link'));
 favicon.rel = 'icon';
 favicon.type = 'image/svg+xml';
-favicon.href = '/assets/images/RJ-Visuals-Favicon.svg';
+favicon.href = '/assets/images/RJ-Visuals-Icon-2026.png';
 
 const path = location.pathname;
 const current = (href) => href === '/' ? path === '/' || path.endsWith('/index.html') : path.endsWith(href);
@@ -15,7 +15,7 @@ document.querySelector('[data-header]')?.replaceChildren(htmlToNode(`
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container nav-wrap">
-      <a class="brand" href="/" aria-label="RJ Visuals home"><img src="/assets/images/RJ-Visuals-Horizontal-Logo.svg" alt="RJ Visuals"></a>
+      <a class="brand" href="/" aria-label="RJ Visuals home"><img src="/assets/images/RJ-Visuals-Logo-2026.webp" alt="RJ Visuals"></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
       <nav id="main-nav" class="nav-links" aria-label="Main navigation">
         ${pages.map(([label, href]) => `<a href="${href}" ${current(href) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}

@@ -6,14 +6,14 @@ if (brand) {
   logo.alt = "RJ Visuals";
   logo.style.cssText = "display:block;width:min(180px,40vw);height:70px;object-fit:contain;object-position:left center";
   logo.onload = () => brand.replaceChildren(logo);
-  logo.src = "/assets/images/RJ-Visuals-Horizontal-Logo.svg";
+  logo.src = "/assets/images/RJ-Visuals-Logo-2026.webp";
 }
 
 const favicon = document.querySelector('link[rel~="icon"]')
   || document.head.appendChild(document.createElement("link"));
 favicon.rel = "icon";
 favicon.type = "image/svg+xml";
-favicon.href = "/assets/images/RJ-Visuals-Favicon.svg";
+favicon.href = "/assets/images/RJ-Visuals-Icon-2026.png";
   const btn=document.getElementById("rjMenuToggle");
   const nav=document.getElementById("rjNavigation");
   if(!btn||!nav)return;
